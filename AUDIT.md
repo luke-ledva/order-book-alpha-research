@@ -18,6 +18,18 @@ test or check that now guards it. The final independent audit (before any public
 | 9 | `dataset.py` (OFI) | Earlier, the OBI check compared against the wrong book state. | Test was wrong, not the code. | Corrected to the state visible at the grid time. Guard: `test_dataset_offline.py`. |
 | 10 | `execution.py` (passive) | Queue-fill draw was `hash((t, d))`, which is not reproducible across Python runs. | Results could change between runs. | Seeded generator; the draw is taken for every signal so the random stream does not depend on fills. |
 
+| 11 | `pipeline.py` | Availability and labels were indexed by exchange timestamp. Receipt lags exchange time by about 55 ms median and 210 ms at p99. | Look-ahead of the receipt delay, which matters most at the 1-second horizon. | `availability_clock()` uses receipt time for states, trades, labels, and execution. Guard: `test_availability_clock_uses_receipt_time_and_keeps_exchange_time`. |
+| 12 | `research.py` (bootstrap) | With one 5-minute block, every resample was identical: CI collapsed to the point estimate and p hit the floor. | Spurious "p = 0.001" results. | Intervals are withheld when there are fewer than `MIN_BLOCKS` (10) blocks. Guard: `test_bootstrap_refuses_interval_with_too_few_blocks`. |
+| 13 | `validate_session.py` | Fresh-book share could exceed 1 (numerator and denominator used different second grids). | Misleading coverage figure. | Same inclusive grid for both. Result: 884 of 885 seconds. |
+| 14 | `pipeline` test | Test passed trivially on a session with too few blocks for inference. | Would have hidden problems 11–12. | Test lowers the block threshold explicitly and uses 30 s blocks; the guard is tested separately. |
+
+## Interpretation findings (not defects)
+
+- The imbalance correlates with the past move as strongly as with the future move. The 1-second correlation is
+  therefore partly contemporaneous. The partial correlation (controlling for the past move) is reported as a robustness
+  check outside the 22-test family.
+- The 30-second placebo is larger than the 30-second signal on the current sample. This is unexplained on 147 seconds.
+
 ## Open items (carried to the final audit)
 
 - Only one market (BTC/USD) and one exchange. No claim beyond this.

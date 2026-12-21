@@ -198,3 +198,17 @@ def test_markout_sign_convention_for_bid_hit_and_ask_hit():
     assert bid["markout5_bps"] == pytest.approx((99.5 - 100.0) / 100.0 * 1e4)
     # Ask hit: mid is 99.5 at 6.6 s, we sold at 101. Mark-out = (101 - 99.5)/101 * 1e4.
     assert ask["markout5_bps"] == pytest.approx((101.0 - 99.5) / 101.0 * 1e4)
+
+
+def test_bootstrap_refuses_interval_with_too_few_blocks():
+    # Regression: a single 5-minute block made every resample identical (CI = point, p at the floor).
+    blocks = np.zeros(500, dtype=int)
+    pt, lo, hi, p = block_bootstrap(lambda idx: float(np.mean(idx)), 500, blocks, B=200)
+    assert np.isnan(lo) and np.isnan(hi) and np.isnan(p)
+
+
+def test_availability_clock_uses_receipt_time_and_keeps_exchange_time():
+    from obalpha.pipeline import availability_clock
+    df = pd.DataFrame({"ts_ns": [100, 200], "rx_ns": [150, 260]})
+    out = availability_clock(df)
+    assert list(out.ts_ns) == [150, 260] and list(out.exch_ts_ns) == [100, 200]

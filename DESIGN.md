@@ -130,4 +130,9 @@ changes to the hypotheses, the family of 22 tests, or the splits.
 5. Block-bootstrap p-values are centred on the estimate (the earlier percentile-inversion p-value was invalid).
 6. Passive adverse selection (mark-outs by order-book imbalance) is reported as a descriptive analysis; no model is
    fitted to it.
+7. Availability clock is receipt time, not exchange time (features, labels, execution). Found during the first
+   analysis of real data (2026-12-20). The earlier results were discarded.
+8. Block-bootstrap intervals are withheld with fewer than 10 blocks.
+9. Robustness checks (partial correlation controlling for the past 1-second move; OBI lagged 60 s as a placebo) are
+   added outside the 22-test family and labelled as robustness.
 

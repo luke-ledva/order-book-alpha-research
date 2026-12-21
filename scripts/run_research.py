@@ -36,6 +36,7 @@ def analyse(sess: Path, out: Path, depth: int, B: int) -> dict:
     res["models"].to_csv(out / "models.csv", index=False)
     res["execution_grid"].to_csv(out / "execution_grid.csv", index=False)
     res["markouts"].to_csv(out / "markouts_by_obi_quintile.csv", index=False)
+    res["robustness"].to_csv(out / "robustness.csv", index=False)
     meta = {"split_sizes": res["split_sizes"], "valid_seconds": res["valid_seconds"],
             "total_seconds": res["total_seconds"], "descriptive": res["descriptive"],
             "model3_C": {str(k): v for k, v in res["model3_C"].items()}}

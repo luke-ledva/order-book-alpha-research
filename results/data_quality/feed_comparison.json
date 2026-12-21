@@ -1,0 +1,9 @@
+{
+  "overlap_seconds": 678,
+  "seconds_both_fresh": 677,
+  "top_of_book_agreement_share": 0.9985228951255539,
+  "bid_mismatch_seconds": 1,
+  "ask_mismatch_seconds": 1,
+  "feed_a": "btc_feed_1",
+  "feed_b": "btc_feed_2"
+}

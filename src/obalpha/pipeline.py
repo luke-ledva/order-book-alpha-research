@@ -14,7 +14,8 @@ import pandas as pd
 from .dataset import FEATURES, HORIZONS, NS, build_grid
 from .execution import ExecConfig, apply_fees, equity_stats, simulate_gross
 from .research import (Split, benjamini_hochberg, block_bootstrap, block_ids, calibration_table,
-                       chronological_split, direction_rows, evaluate_logistic, fit_logistic, spearman_stat)
+                       chronological_split, direction_rows, evaluate_logistic, fit_logistic, partial_rank_corr_stat,
+                       spearman_stat)
 
 C_GRID = (0.01, 0.1, 1.0, 10.0)
 MODEL2_COLS = FEATURES
@@ -39,7 +40,18 @@ def _logloss_rows(clf, sc, grid, idx, cols, h):
     return ev
 
 
+def availability_clock(df: pd.DataFrame) -> pd.DataFrame:
+    """Re-index a table by receipt time. A strategy can only act on a message once it has been received, and receipt
+    lags the exchange timestamp by tens to hundreds of milliseconds. Using exchange time would leak that lag."""
+    out = df.copy()
+    out["exch_ts_ns"] = out["ts_ns"]
+    out["ts_ns"] = out["rx_ns"].astype("int64")
+    return out
+
+
 def run_pipeline(states: pd.DataFrame, trades: pd.DataFrame, cfg: PipelineConfig) -> Dict:
+    states = availability_clock(states)
+    trades = availability_clock(trades)
     st = states.sort_values("ts_ns").reset_index(drop=True)
     t0, t1 = int(st.ts_ns.min()), int(st.ts_ns.max())
     grid = build_grid(st, trades, t0, t1)
@@ -144,6 +156,22 @@ def run_pipeline(states: pd.DataFrame, trades: pd.DataFrame, cfg: PipelineConfig
             h5_rows.append({"hypothesis": "H5", "signal": f"{k}: rho({a}s) - rho({b}s)", "horizon_s": f"{a}-{b}",
                             "rho": pt, "ci_lo": lo, "ci_hi": hi, "p": p, "metric": "difference in rank correlation"})
     tests += h5_rows
+
+    # ---- robustness checks (NOT part of the 22-test family; reported separately) ----
+    # (a) Contemporaneity: does OBI predict the forward move after controlling for the move that has just happened?
+    # (b) Placebo: OBI lagged by 60 s against the same forward move; should be near zero if the link is real and fast.
+    rob_rows = []
+    lagged_obi = grid["obi5"].shift(60).to_numpy(float)
+    past1 = ((grid["mid"] - grid["mid"].shift(1)) / grid["mid"].shift(1) * 1e4).to_numpy(float)
+    for h in HORIZONS:
+        yv = grid[f"ret{h}"].to_numpy(float)
+        obi = grid["obi5"].to_numpy(float)
+        for name, fn in (("partial_obi5_given_past1s_move", partial_rank_corr_stat(obi, yv, past1)),
+                         ("placebo_obi5_lagged_60s", spearman_stat(lagged_obi, yv))):
+            ti = test_idx
+            pt, lo, hi, p = block_bootstrap(lambda idx, fn=fn, ti=ti: fn(ti[idx]), len(ti), tblocks, cfg.B)
+            rob_rows.append({"check": name, "horizon_s": h, "rho": pt, "ci_lo": lo, "ci_hi": hi, "p": p})
+    out["robustness"] = pd.DataFrame(rob_rows)
 
     # ---- family-wise correction: Benjamini-Hochberg over the prespecified primary family ----
     fam = pd.DataFrame(tests)

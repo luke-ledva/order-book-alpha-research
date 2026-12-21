@@ -38,9 +38,11 @@ def validate(sess: Path, derived_root: Path, depth: int = 10) -> dict:
     lat_ms = (rx - ts) / 1e6
     span_s = (rx.max() - rx.min()) / NS if len(rx) else 0.0
     grid_s = int(span_s)
-    covered = 0
+    covered, grid_s = 0, 0
     if len(ts):
+        # Count whole seconds on the same inclusive grid for numerator and denominator (fresh share is at most 1).
         sec = np.arange((ts.min() // NS), (ts.max() // NS) + 1)
+        grid_s = len(sec)
         j = np.searchsorted(ts, sec * NS, side="right") - 1
         covered = int(((j >= 0) & ((sec * NS - ts[np.clip(j, 0, len(ts) - 1)]) <= 5 * NS)).sum())
     reasons = events.reason.value_counts().to_dict() if "reason" in events and len(events) else {}

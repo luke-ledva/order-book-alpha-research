@@ -1,0 +1,37 @@
+{
+  "session": "btc_feed_1",
+  "truncated_raw_files": [
+    "data/snapshots/prelim_20261220T2246EST/btc_feed_1/raw_20261221T033136Z_000.jsonl.gz"
+  ],
+  "raw_files": 1,
+  "wall_span_hours": 0.246,
+  "book_states": 56322,
+  "book_states_checksum_verified": 56322,
+  "invalid_book_events": 0,
+  "invalid_reasons": {},
+  "rejected_messages": 0,
+  "exchange_time_decreases": 0,
+  "exact_duplicate_book_timestamps": 5400,
+  "gap_count": 0,
+  "gap_seconds_logged": 0,
+  "gap_seconds_share": 0.0,
+  "seconds_with_fresh_book": 884,
+  "seconds_in_span": 885,
+  "fresh_book_share": 0.99887,
+  "trades": 1235,
+  "trade_sides": {
+    "sell": 702,
+    "buy": 533
+  },
+  "receipt_minus_exchange_ms": {
+    "median": 55.611000000000004,
+    "p99": 214.36265536000002,
+    "min": 26.289032
+  },
+  "exchange_silences_over_5s": 0,
+  "exchange_silence_seconds_total": 0.0,
+  "exchange_update_gap_ms": {
+    "median": 0.662016,
+    "p99": 231.0285312000006
+  }
+}

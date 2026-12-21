@@ -21,6 +21,7 @@ from sklearn.metrics import log_loss, roc_auc_score
 NS = 1_000_000_000
 PURGE_NS = 30 * NS
 BLOCK_NS = 300 * NS
+MIN_BLOCKS = 10  # with fewer blocks the bootstrap cannot represent dependence; intervals are not reported
 
 
 @dataclass
@@ -57,6 +58,8 @@ def block_bootstrap(stat: Callable[[np.ndarray], float], n_obs: int, blocks: np.
     """
     rng = np.random.default_rng(seed)
     uniq = np.unique(blocks)
+    if len(uniq) < MIN_BLOCKS:
+        return float(stat(np.arange(n_obs))), np.nan, np.nan, np.nan
     members = {b: np.flatnonzero(blocks == b) for b in uniq}
     point = stat(np.arange(n_obs))
     draws = []
@@ -163,3 +166,20 @@ def calibration_table(p: np.ndarray, y: np.ndarray, bins: int = 10) -> pd.DataFr
         if m.sum():
             rows.append({"bin": b, "mean_predicted": p[m].mean(), "observed_up_rate": y[m].mean(), "n": int(m.sum())})
     return pd.DataFrame(rows)
+
+
+def partial_rank_corr_stat(x: np.ndarray, y: np.ndarray, z: np.ndarray) -> Callable[[np.ndarray], float]:
+    """Partial Spearman correlation of x and y controlling for z (ranks residualised on rank(z), then correlated)."""
+    def f(idx):
+        xi, yi, zi = x[idx], y[idx], z[idx]
+        ok = np.isfinite(xi) & np.isfinite(yi) & np.isfinite(zi)
+        if ok.sum() < 30:
+            return np.nan
+        rx = sps.rankdata(xi[ok]); ry = sps.rankdata(yi[ok]); rz = sps.rankdata(zi[ok])
+        A = np.column_stack([np.ones_like(rz), rz])
+        ex = rx - A @ np.linalg.lstsq(A, rx, rcond=None)[0]
+        ey = ry - A @ np.linalg.lstsq(A, ry, rcond=None)[0]
+        if np.std(ex) == 0 or np.std(ey) == 0:
+            return np.nan
+        return float(np.corrcoef(ex, ey)[0, 1])
+    return f
