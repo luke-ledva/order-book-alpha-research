@@ -64,9 +64,10 @@ that past features are unchanged.
   execution constraints, at the fee levels in section 8. Test: net PnL per trade and total net PnL on the test period,
   with confidence intervals, for each strategy and fee scenario.
 
-Family for multiple testing: **8 primary tests** (H1 by depth counted as 3, H2–H5 by horizon counted as 3 each where
-applicable). Benjamini–Hochberg is applied within this family. Exploratory analyses are reported separately and never
-enter this family.
+Multiple-testing family: **all primary tests in H1–H5 at every depth and horizon they are defined for**. H1 has 3 depths ×
+3 horizons = 9 tests. H2, H3 and H4 have 3 horizons each = 9 tests. H5 has 2 pairwise horizon comparisons for each of 2
+signals = 4 tests. The family is 22 tests. Benjamini–Hochberg is applied within this family at q < 0.10. Exploratory analyses
+are reported separately and never enter this family.
 
 ## 6. Splits, leakage control and models
 - **Chronological split** by exchange time, within each market: training 60%, validation 20%, test 20%. No shuffling.
@@ -116,4 +117,17 @@ across calendar days; performance in high versus low volatility and spread regim
 - A few hours of data cannot establish a persistent signal. The observation period is reported as a sample, not a claim.
 
 ## Amendments
-(none yet)
+
+Amendments made before any empirical result was computed. All are corrections of implementation or method, not
+changes to the hypotheses, the family of 22 tests, or the splits.
+
+1. Traded set in the execution analysis is chosen from features only. An earlier version dropped rows with a zero
+   realised move, which used the outcome to select trades. Fixed; guarded by a regression test.
+2. Passive exit is at fill time + horizon + latency (was signal time + horizon).
+3. Latency sensitivity (100 and 250 ms) and queue-fill sensitivity (0.10, 0.25, 0.50, 1.00) are reported. Base case
+   unchanged: 250 ms, 0.25.
+4. OFI windows that cross an over-long gap are undefined, not zero.
+5. Block-bootstrap p-values are centred on the estimate (the earlier percentile-inversion p-value was invalid).
+6. Passive adverse selection (mark-outs by order-book imbalance) is reported as a descriptive analysis; no model is
+   fitted to it.
+

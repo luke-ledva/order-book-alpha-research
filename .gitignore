@@ -1,0 +1,8 @@
+.venv*/
+__pycache__/
+.pytest_cache/
+.DS_Store
+*.egg-info/
+# Raw market data is never committed (Kraken data licensing; size).
+data/
+results/*.parquet
