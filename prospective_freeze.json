@@ -1,0 +1,18 @@
+{
+  "frozen_utc": "2026-12-23T19:30:14.848761+00:00",
+  "start_utc": "2026-12-24T00:00:00+00:00",
+  "end_utc": "2026-12-31T00:00:00+00:00",
+  "sha256": {
+    "PROSPECTIVE_DESIGN.md": "74de676c6df76d4deee3e349cc3d18d1b153503f17af55df3483f1b11bbba02f",
+    "scripts/prospective_capture.py": "5d6900bc5d7fd5a640d176b21406e91b99e826ffff6e13536dcf643258b25285",
+    "scripts/run_execution_prospective.py": "e58103b7c378b186726e0c51d23d3ac993cf7be1412b2ea78258cf1a7c3774e7",
+    "scripts/replay_frozen.py": "c2e8eb27fe761a8e9d5fa245978b9170307454c8419ca0962acda2e872375970",
+    "src/obalpha/processing.py": "7ad79ede4795b3aaf828f5358b423e8b091c5aa7860d0ccb04afcd662897a5e7",
+    "src/obalpha/book.py": "60c7bf649392a10d7aa3b34ffbea0e21306491ce004edcccf29bb89d8ab5654c",
+    "src/obalpha/kraken.py": "f3476e2e13b54d6b5259af23dbe8a5d9cf99e08de762d16a34d68627154f99f7",
+    "src/obalpha/checksum.py": "b1659329222a7889e089f836b9edaff57aeb433a5e6bba70831c982cba87e5f8",
+    "src/obalpha/execution_v2.py": "36a08e95be0e60e43f6f7574d41e2e1e54087106308b53f053d297003ad47895",
+    "requirements-lock.txt": "1954bfdd40c4be39f63eaab9954dfb740afc513dffd8196ea0e02e6506f6b468",
+    "tests/test_prospective.py": "0046300e9c2f75b3bfb8d37669704232728160e7bd0ae0c61de9ee426a93ad83"
+  }
+}

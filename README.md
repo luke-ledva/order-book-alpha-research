@@ -71,3 +71,15 @@ With the private original replay and manifest available, run `python scripts/run
 One asset, one venue, roughly 2.4 days and a single chronological holdout. Direction metrics exclude ties; model-specific complete-case sets differ, so simple accuracy comparisons across models do not isolate incremental gains. Neither spread capture nor passive fills can be inferred from midpoint returns. The audited V2 simulator is development-only; H6 requires a newly frozen prospective evaluation on fresh data. See the audit for implementation deviations, including unimplemented design diagnostics. No claim of live execution, calibrated fill probability, or tradable profit is made.
 
 The MIT license covers original code and documentation only. No license to redistribute exchange messages or derived per-event records is claimed. Only aggregate outputs are committed. Obtain independent authorization for any market data you use.
+
+### Next registered study: prospective execution
+
+[A12 protocol](PROSPECTIVE_DESIGN.md) and [pre-window code fingerprints](prospective_freeze.json) register an untouched seven-day UTC interval (December 24–30, 2026). The existing two supervised recorders collect the stream; no strategy outcomes are opened until the window has closed, a sealed snapshot exists and both feed quality gates pass. The freeze is a commitment to the specified simulated execution assumptions, not a claim of live trading.
+
+Local commands (run from the repository; private market records are ignored):
+```bash
+python scripts/prospective_capture.py
+# Only after 2026-12-31 00:00 UTC and the next raw segment exists:
+python scripts/prospective_capture.py --seal data/prospective_snapshot_a12
+python scripts/run_execution_prospective.py --snapshot data/prospective_snapshot_a12 --out data/prospective_a12
+```
