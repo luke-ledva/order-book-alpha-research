@@ -164,3 +164,11 @@ split and 30-second purge/embargo apply; exact bounds are saved before feature e
   (likelihood-ratio, H4 incremental AUC, OFI scale convention, calendar/regime robustness) were not implemented
   as written. The implemented nested log-loss gain, raw OFI with training standardization for logistic models,
   and existing six exploratory robustness rows are not silently presented as those missing tests.
+
+Data-quality addendum before predictive evaluation: raw replay located a backward receipt-clock correction of
+77.22 ms on feed 1 (2026-12-22 08:59:32.033944 UTC). To avoid reordering causal features/labels across a clock
+correction, censor all grid rows within 120 seconds of every verified receipt-clock reversal in the primary
+feed. This exceeds the longest feature lookback and target horizon. Locate anomalies using receipt timestamps
+only and require raw reversal counts to reconcile to book-receipt anomalies; otherwise stop for inspection.
+Require all reconstructed books to be checksum-verified. Chunk labels use the global available sample endpoint
+rather than the last row of a sliced chunk, so fractional receipt times do not induce artificial chunk-end gaps.

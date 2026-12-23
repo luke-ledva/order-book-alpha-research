@@ -66,7 +66,8 @@ def _state_arrays(states: pd.DataFrame, invalid_times: np.ndarray | None = None,
 
 
 def build_grid(states: pd.DataFrame, trades: pd.DataFrame, start_ns: int, end_ns: int,
-               invalid_times: np.ndarray | None = None, prior_resync_ns: int | None = None) -> pd.DataFrame:
+               invalid_times: np.ndarray | None = None, prior_resync_ns: int | None = None,
+               observed_end_ns: int | None = None) -> pd.DataFrame:
     if len(states) < 2:
         raise ValueError("need at least two valid book states")
     A = _state_arrays(states, invalid_times, prior_resync_ns)
@@ -148,7 +149,7 @@ def build_grid(states: pd.DataFrame, trades: pd.DataFrame, start_ns: int, end_ns
     # Labels: midpoint at t+h (last valid state at or before t+h).
     for h in HORIZONS:
         k = idx_at(grid + h * NS)
-        ok = usable_at(grid + h * NS, k) & (grid + h * NS <= min(ts[-1], end_ns))
+        ok = usable_at(grid + h * NS, k) & (grid + h * NS <= min(ts[-1] if observed_end_ns is None else observed_end_ns, end_ns))
         k_safe = np.clip(k, 0, len(ts) - 1)
         ok &= seg[k_safe] == seg[i_safe]
         fut = np.where(ok, mid[k_safe], np.nan)

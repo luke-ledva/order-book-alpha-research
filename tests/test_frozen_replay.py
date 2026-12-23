@@ -45,7 +45,7 @@ def test_chunked_feature_grid_matches_single_grid(tmp_path):
     import pandas as pd
     from obalpha.dataset import NS, build_grid, FEATURES
     from run_frozen_research import chunk_grid
-    messages=make_session(n_steps=1000)
+    messages=[(rx+123_456_789,raw) for rx,raw in make_session(n_steps=1000)]
     p=tmp_path/'raw_session.jsonl.gz'
     with gzip.open(p,'wt') as f:
         for rx,raw in messages:
@@ -56,7 +56,7 @@ def test_chunked_feature_grid_matches_single_grid(tmp_path):
     tr=pq.read_table(out/'trades.parquet').to_pandas()
     for x in (st,tr):
         x['ts_ns']=x.rx_ns
-    start=int(st.ts_ns.min())+90*NS
+    start=(int(st.ts_ns.min())//NS+91)*NS
     end=(int(st.ts_ns.max())//NS)*NS
     whole=build_grid(st,tr,int(st.ts_ns.min()),end)
     whole=whole[(whole.t_ns>=start)&(whole.t_ns<=end)].reset_index(drop=True)
