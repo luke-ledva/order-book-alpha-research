@@ -172,3 +172,7 @@ feed. This exceeds the longest feature lookback and target horizon. Locate anoma
 only and require raw reversal counts to reconcile to book-receipt anomalies; otherwise stop for inspection.
 Require all reconstructed books to be checksum-verified. Chunk labels use the global available sample endpoint
 rather than the last row of a sliced chunk, so fractional receipt times do not induce artificial chunk-end gaps.
+
+Pre-outcome data-quality gate: each feed must have at least 90% fresh book coverage on the common receipt-clock
+second grid after known anomaly censoring. Top-of-book agreement is descriptive (latency differs across feeds).
+No threshold or model settings will be selected based on test returns. Failure stops evaluation for investigation.
