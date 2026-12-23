@@ -55,7 +55,15 @@ def run_pipeline(states: pd.DataFrame, trades: pd.DataFrame, cfg: PipelineConfig
     st = states.sort_values("ts_ns").reset_index(drop=True)
     t0, t1 = int(st.ts_ns.min()), int(st.ts_ns.max())
     grid = build_grid(st, trades, t0, t1)
-    split = chronological_split(grid)
+    out = run_grid_research(grid, cfg)
+    # Legacy economics only: known execution defects documented in AUDIT.md. Not for prospective evidence.
+    split = out["split"]
+    return legacy_execution(st, trades, grid, split, cfg, out)
+
+
+def run_grid_research(grid: pd.DataFrame, cfg: PipelineConfig, bounds: tuple[int, int] | None = None) -> Dict:
+    """Predictive H1–H5 only. No economic claim or H6 execution run."""
+    split = chronological_split(grid, bounds)
     out: Dict = {"split_sizes": {k: int(len(v)) for k, v in split.__dict__.items()},
                  "valid_seconds": int(grid.valid.sum()), "total_seconds": int(len(grid))}
 
@@ -63,7 +71,7 @@ def run_pipeline(states: pd.DataFrame, trades: pd.DataFrame, cfg: PipelineConfig
     v = grid[grid.valid]
     out["descriptive"] = {"median_spread": float(v.spread.median()), "median_depth10": float(v.depth10.median()),
                           "obi5_mean": float(v.obi5.mean()), "obi5_sd": float(v.obi5.std()),
-                          "tie_share_5s": float((v.y5 == 0).mean())}
+                          "tie_share_5s": float((v.y5.dropna() == 0).mean())}
     tests: List[Dict] = []
 
     # ---- H1: OBI rank correlation with future midpoint return, each depth and horizon ----
@@ -81,7 +89,7 @@ def run_pipeline(states: pd.DataFrame, trades: pd.DataFrame, cfg: PipelineConfig
     # ---- H2: OFI adds information beyond OBI (held-out log-loss gain), each horizon ----
     h2_rows = []
     for h in HORIZONS:
-        base_clf, base_sc = fit_logistic(grid, split, H2_BASE, h, C=1.0)
+        base_clf, base_sc = fit_logistic(grid, split, H2_BASE, h, C=1.0, common_cols=H2_FULL)
         full_clf, full_sc = fit_logistic(grid, split, H2_FULL, h, C=1.0)
         rows_b = direction_rows(grid, test_idx, h)
         rows_b = rows_b[np.isfinite(grid.loc[rows_b, H2_FULL].to_numpy(float)).all(axis=1)]
@@ -103,6 +111,8 @@ def run_pipeline(states: pd.DataFrame, trades: pd.DataFrame, cfg: PipelineConfig
         rows = direction_rows(grid, test_idx, h)
         rows = rows[np.isfinite(grid.loc[rows, ["micro_dev", "midtrend10"]].to_numpy(float)).all(axis=1)]
         if len(rows) < 30:
+            h3_rows.append({"hypothesis":"H3", "signal":"microprice minus midtrend10 accuracy", "horizon_s":h,
+                            "rho":np.nan,"ci_lo":np.nan,"ci_hi":np.nan,"p":np.nan,"n":len(rows)})
             continue
         y = (grid.loc[rows, f"y{h}"].to_numpy(float) > 0)
         pm = np.sign(grid.loc[rows, "micro_dev"].to_numpy(float))
@@ -110,6 +120,10 @@ def run_pipeline(states: pd.DataFrame, trades: pd.DataFrame, cfg: PipelineConfig
         keep = (pm != 0) & (pt_ != 0)
         cm = (pm > 0) == y
         ct = (pt_ > 0) == y
+        if keep.sum() < 30:
+            h3_rows.append({"hypothesis":"H3", "signal":"microprice minus midtrend10 accuracy", "horizon_s":h,
+                            "rho":np.nan,"ci_lo":np.nan,"ci_hi":np.nan,"p":np.nan,"n":int(keep.sum())})
+            continue
         diff = (cm.astype(float) - ct.astype(float))[keep]
         blk = block_ids(grid.loc[rows, "t_ns"].to_numpy(np.int64))[keep]
         pt, lo, hi, p = block_bootstrap(lambda idx, d=diff: float(np.mean(d[idx])), len(diff), blk, cfg.B)
@@ -122,7 +136,7 @@ def run_pipeline(states: pd.DataFrame, trades: pd.DataFrame, cfg: PipelineConfig
     # ---- H4: trade pressure beyond OBI, OFI and state variables (held-out log-loss gain) ----
     h4_rows = []
     for h in HORIZONS:
-        base_clf, base_sc = fit_logistic(grid, split, H4_BASE, h, C=1.0)
+        base_clf, base_sc = fit_logistic(grid, split, H4_BASE, h, C=1.0, common_cols=H4_FULL)
         full_clf, full_sc = fit_logistic(grid, split, H4_FULL, h, C=1.0)
         rows_b = direction_rows(grid, test_idx, h)
         rows_b = rows_b[np.isfinite(grid.loc[rows_b, H4_FULL].to_numpy(float)).all(axis=1)]
@@ -143,6 +157,9 @@ def run_pipeline(states: pd.DataFrame, trades: pd.DataFrame, cfg: PipelineConfig
     for k in ("obi5", "ofi5"):
         rows = test_idx[np.isfinite(grid.loc[test_idx, [k, "ret1", "ret5", "ret30"]].to_numpy(float)).all(axis=1)]
         if len(rows) < 30:
+            for a,b in ((1,5),(5,30)):
+                h5_rows.append({"hypothesis":"H5","signal":f"{k}: rho({a}s) - rho({b}s)",
+                                "horizon_s":f"{a}-{b}","rho":np.nan,"ci_lo":np.nan,"ci_hi":np.nan,"p":np.nan})
             continue
         blk = block_ids(grid.loc[rows, "t_ns"].to_numpy(np.int64))
         x = grid.loc[rows, k].to_numpy(float)
@@ -161,8 +178,9 @@ def run_pipeline(states: pd.DataFrame, trades: pd.DataFrame, cfg: PipelineConfig
     # (a) Contemporaneity: does OBI predict the forward move after controlling for the move that has just happened?
     # (b) Placebo: OBI lagged by 60 s against the same forward move; should be near zero if the link is real and fast.
     rob_rows = []
-    lagged_obi = grid["obi5"].shift(60).to_numpy(float)
-    past1 = ((grid["mid"] - grid["mid"].shift(1)) / grid["mid"].shift(1) * 1e4).to_numpy(float)
+    lagged_obi = grid["obi5"].shift(60).where(grid["rvol60"].notna()).to_numpy(float)
+    # The previous row’s 1s label is now historical; it already respects discontinuities.
+    past1 = grid["ret1"].shift(1).to_numpy(float)
     for h in HORIZONS:
         yv = grid[f"ret{h}"].to_numpy(float)
         obi = grid["obi5"].to_numpy(float)
@@ -175,7 +193,9 @@ def run_pipeline(states: pd.DataFrame, trades: pd.DataFrame, cfg: PipelineConfig
 
     # ---- family-wise correction: Benjamini-Hochberg over the prespecified primary family ----
     fam = pd.DataFrame(tests)
-    fam["q_bh"] = benjamini_hochberg(fam.p.to_numpy(float))
+    assert len(fam) == 22
+    fam["q_bh"] = benjamini_hochberg(fam.p.to_numpy(float), family_size=22)
+    fam["supported_positive"] = (fam.q_bh < .10) & (fam.rho > 0)
     out["hypothesis_tests"] = fam
 
     # ---- models 1–3: direction prediction on the held-out test period ----
@@ -207,6 +227,14 @@ def run_pipeline(states: pd.DataFrame, trades: pd.DataFrame, cfg: PipelineConfig
     out["models"] = pd.DataFrame(model_rows)
     out["calibration"] = cal
 
+    out["grid"] = grid
+    out["split"] = split
+    return out
+
+
+def legacy_execution(st, trades, grid, split, cfg, out):
+    """Superseded execution module retained for reproducing the pilot; do not treat as H6 evidence."""
+    test_idx = split.test
     # ---- execution economics on the test period (5-second horizon signal from model 3) ----
     m3, s3 = fit_logistic(grid, split, MODEL2_COLS, 5, C=out["model3_C"][5])
     # The traded set must depend only on features known at t. Selecting rows by their realised label (for example

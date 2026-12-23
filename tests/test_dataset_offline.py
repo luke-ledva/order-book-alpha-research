@@ -79,3 +79,23 @@ def test_stale_books_are_marked_invalid():
     g = build_grid(gap_states, trades, t0, t0 + 20 * NS)
     assert not g.valid.any() or (g.valid.sum() < len(g))
     assert g[(g.t_ns > t0 + MAX_AGE_NS + NS) & (g.t_ns < t0 + 19 * NS)].valid.sum() == 0
+
+
+def test_invalid_event_blocks_stale_book_and_labels_across_resync():
+    st, tr = _tables(n=240)
+    t = int(st.ts_ns.iloc[80])
+    # Known invalid event followed by a resnapshot two seconds later; discard invalid book updates.
+    st = st[(st.ts_ns < t) | (st.ts_ns >= t + 2 * NS)].copy()
+    st.loc[st.ts_ns == t + 2 * NS, 'resync'] = True
+    g = build_grid(st, tr, int(st.ts_ns.min()), int(st.ts_ns.max()), invalid_times=np.array([t], dtype=np.int64))
+    assert not g.loc[(g.t_ns >= t) & (g.t_ns < t+2*NS), 'valid'].any()
+    assert g.loc[(g.t_ns < t) & (g.t_ns + 5*NS >= t+2*NS), 'ret5'].isna().all()
+    assert g.loc[(g.t_ns >= t+2*NS) & (g.t_ns < t+3*NS), 'ofi1'].isna().all()
+
+
+def test_label_never_extends_beyond_sample_end():
+    st,tr = _tables(n=240)
+    end=int(st.ts_ns.max())
+    g=build_grid(st,tr,int(st.ts_ns.min()),end)
+    for h in (1,5,30):
+        assert g.loc[g.t_ns+h*NS>end,f'ret{h}'].isna().all()

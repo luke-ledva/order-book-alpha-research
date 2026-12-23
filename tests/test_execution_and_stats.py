@@ -177,7 +177,7 @@ def test_execution_signal_set_does_not_depend_on_labels():
     # Regression test: the traded rows must not be filtered by the realised label (look-ahead selection).
     import inspect
     import obalpha.pipeline as pl
-    src = inspect.getsource(pl.run_pipeline)
+    src = inspect.getsource(pl.legacy_execution)
     section = src[src.index("# The traded set must depend"):src.index("p = m3.predict_proba(s3.transform(grid, rows))")]
     assert "direction_rows" not in section and "y5" not in section
 
@@ -212,3 +212,10 @@ def test_availability_clock_uses_receipt_time_and_keeps_exchange_time():
     df = pd.DataFrame({"ts_ns": [100, 200], "rx_ns": [150, 260]})
     out = availability_clock(df)
     assert list(out.ts_ns) == [150, 260] and list(out.exch_ts_ns) == [100, 200]
+
+
+def test_bh_keeps_prespecified_family_when_p_values_missing():
+    from obalpha.research import benjamini_hochberg
+    import numpy as np
+    q=benjamini_hochberg([0.01, np.nan, np.nan], family_size=22)
+    assert np.isclose(q[0],.22) and np.isnan(q[1:]).all()

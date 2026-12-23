@@ -39,3 +39,20 @@ test or check that now guards it. The final independent audit (before any public
 - Timestamps: exchange timestamps are millisecond resolution; 858 book updates in the verification session share a timestamp with a neighbour.
 - Multiple testing: 22 prespecified tests with BH correction. Exploratory analyses are labelled as such.
 - Model selection: only C in the ridge grid is tuned, on validation data.
+
+## Separate AI technical review before the new research window (2026-12-23)
+
+Review verdict: do not run the old pipeline unchanged. Verified passive fill search starts before latency-adjusted
+arrival, aggressive entry exclusion depends on future exit liquidity, passive expiry lacks exit size constraints,
+explicit invalid/reconnect masks were missing, terminal labels could extend five seconds beyond sample end, and
+execution outputs lacked prespecified uncertainty and inventory/capital treatment. Nested models used differing
+training samples; missing tests could shrink the fixed multiplicity family. Raw replay accumulated all records
+in memory. Concurrent feeds cannot be pooled as if independent. Pilot receipt horizon was through
+2026-12-21 03:46:21.410121 UTC.
+
+Disposition: A10 freezes a disjoint window, retains H6 as unanswered, and blocks the superseded economics
+module from prospective `run_frozen_research.py`. Bound memory with typed streaming raw replay, explicit receipt
+clock validity/segment masks and endpoint labels, drop trade snapshots, match nested-model training cases, preserve
+22-test denominator. Run synthetic regression tests only before new evaluation. The old pilot remains recoverable
+from `8f209cd`; no pilot inference is repurposed. No raw, parsed event or derived data are committed. Live feeds
+untouched; 59 and 60 closed raw/records pairs were frozen locally at 2026-12-23 15:30:03 UTC with SHA-256 hashes.

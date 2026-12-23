@@ -59,7 +59,10 @@ def main():
     ap.add_argument("--out", default="results")
     ap.add_argument("--depth", type=int, default=10)
     ap.add_argument("--B", type=int, default=1000)
+    ap.add_argument("--legacy-execution", action="store_true", help="superseded pilot only; not valid H6 evidence")
     a = ap.parse_args()
+    if not a.legacy_execution:
+        ap.error("Use run_frozen_research.py for H1–H5; old execution defects are documented in AUDIT.md")
     out_root = Path(a.out)
     per = {}
     for s in a.sessions:

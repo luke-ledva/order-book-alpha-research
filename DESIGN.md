@@ -136,3 +136,31 @@ changes to the hypotheses, the family of 22 tests, or the splits.
 9. Robustness checks (partial correlation controlling for the past 1-second move; OBI lagged 60 s as a placebo) are
    added outside the 22-test family and labelled as robustness.
 
+
+## A10 — post-pilot, before new holdout evaluation (2026-12-23)
+
+The separate review found invalid/reconnect, endpoint-label, nested training-sample, and economic execution defects.
+The prior ~15 minute pilot and its commit are retained as exploratory/superseded. None of its observations enter
+this new research window. The primary sample starts 2026-12-21 04:35:00 UTC (after the entire pilot hour); the end
+is the earlier of both frozen feeds' final reconstructed book receipt times, rounded down to a second, decided
+from data quality metadata before inspecting predictive results. The primary is feed 1. The simultaneous feed 2
+is a data-integrity cross-check only; never pool them as independent evidence. The same absolute 60/20/20 time
+split and 30-second purge/embargo apply; exact bounds are saved before feature evaluation.
+
+- Reconstruct immutable, SHA-256-verified closed raw files using a persistent Processor and bounded typed batches.
+  Treat invalid/reject/error records conservatively as invalid until a new snapshot. A resync or stale interval
+  breaks continuity; do not use features/labels across those boundaries. Labels cannot extend beyond the actual
+  sample. Drop trade snapshots from trade-pressure features. A connection loss not indicated by a record can still
+  leave a stale quote up to the 5-second limit; this is disclosed. Live gap logs were not copied.
+- Feature construction uses one-hour chunks with 70 seconds preceding and 30 seconds following context, cropped
+  to the output interval; synthetic tests compare against the single-pass feature grid. Training and inference
+  use receipt-time availability. H2/H4 nested models share training complete cases. Missing primary test rows
+  remain in the family of 22 (conservative p=1 contribution to denominator, missing q remains unavailable).
+  Existing two-sided centered block-bootstrap intervals and p-values retained; direction must be positive and q<.10.
+- H6 is **deferred**, not failed or supported: independent review identified passive timing, retrospective exit
+  liquidity selection, stale book/exit sizing, missing confidence intervals and inventory/capital realism. The
+  old execution module remains solely for pilot/code regression tests. Do not run it for new economic claims.
+- H1–H5 and descriptive calibration/robustness only in the current phase. Some initial design diagnostics
+  (likelihood-ratio, H4 incremental AUC, OFI scale convention, calendar/regime robustness) were not implemented
+  as written. The implemented nested log-loss gain, raw OFI with training standardization for logistic models,
+  and existing six exploratory robustness rows are not silently presented as those missing tests.

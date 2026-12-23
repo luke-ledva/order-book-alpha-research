@@ -31,23 +31,23 @@ class Split:
     test: np.ndarray
 
 
-def chronological_split(grid: pd.DataFrame) -> Split:
+def chronological_split(grid: pd.DataFrame, bounds: tuple[int, int] | None = None) -> Split:
     """Index sets for train, validation and test with purge and embargo around each boundary."""
     g = grid[grid.valid].sort_values("t_ns")
     t = g.t_ns.to_numpy(np.int64)
-    t0, t1 = t.min(), t.max()
+    t0, t1 = (t.min(), t.max()) if bounds is None else bounds
     span = t1 - t0
     b1, b2 = t0 + int(0.6 * span), t0 + int(0.8 * span)
-    train = (t < b1 - PURGE_NS)
+    train = (t >= t0) & (t < b1 - PURGE_NS)
     val = (t >= b1 + PURGE_NS) & (t < b2 - PURGE_NS)
-    test = (t >= b2 + PURGE_NS)
+    test = (t >= b2 + PURGE_NS) & (t <= t1)
     if not (train.any() and val.any() and test.any()):
         raise ValueError("A chronological split is empty; the session is too short for the 30 s purge.")
     return Split(train=g.index.to_numpy()[train], val=g.index.to_numpy()[val], test=g.index.to_numpy()[test])
 
 
 def block_ids(t_ns: np.ndarray) -> np.ndarray:
-    return (t_ns - t_ns.min()) // BLOCK_NS
+    return (t_ns - t_ns.min()) // BLOCK_NS if len(t_ns) else np.array([], dtype=np.int64)
 
 
 def block_bootstrap(stat: Callable[[np.ndarray], float], n_obs: int, blocks: np.ndarray, B: int = 1000,
@@ -89,7 +89,7 @@ def spearman_stat(x: np.ndarray, y: np.ndarray) -> Callable[[np.ndarray], float]
     return f
 
 
-def benjamini_hochberg(p: Sequence[float]) -> np.ndarray:
+def benjamini_hochberg(p: Sequence[float], family_size: int | None = None) -> np.ndarray:
     p = np.asarray(p, dtype=float)
     out = np.full_like(p, np.nan)
     ok = np.isfinite(p)
@@ -98,7 +98,10 @@ def benjamini_hochberg(p: Sequence[float]) -> np.ndarray:
     if m == 0:
         return out
     order = np.argsort(pv)
-    ranked = pv[order] * m / np.arange(1, m + 1)
+    denominator = m if family_size is None else family_size
+    if denominator < len(p):
+        raise ValueError("family size smaller than submitted family")
+    ranked = pv[order] * denominator / np.arange(1, m + 1)
     q = np.minimum.accumulate(ranked[::-1])[::-1]
     adj = np.empty(m)
     adj[order] = np.minimum(q, 1.0)
@@ -131,10 +134,11 @@ def direction_rows(grid: pd.DataFrame, idx: np.ndarray, horizon: int) -> np.ndar
     return idx[np.isfinite(y) & (y != 0)]
 
 
-def fit_logistic(grid: pd.DataFrame, split: Split, cols: List[str], horizon: int, C: float):
+def fit_logistic(grid: pd.DataFrame, split: Split, cols: List[str], horizon: int, C: float,
+                 common_cols: List[str] | None = None):
     """L2-regularised logistic regression for direction, standardised on training data only."""
     tr = direction_rows(grid, split.train, horizon)
-    tr = tr[np.isfinite(grid.loc[tr, cols].to_numpy(float)).all(axis=1)]
+    tr = tr[np.isfinite(grid.loc[tr, cols if common_cols is None else common_cols].to_numpy(float)).all(axis=1)]
     sc = Standardizer(cols).fit(grid, tr)
     Xtr = sc.transform(grid, tr)
     ytr = (grid.loc[tr, f"y{horizon}"].to_numpy(float) > 0).astype(int)
