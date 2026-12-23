@@ -1,0 +1,20 @@
+{
+  "common_seconds": 208667,
+  "feed1_fresh_seconds": 206261,
+  "feed2_fresh_seconds": 206292,
+  "both_fresh_seconds": 206209,
+  "same_top_of_book_seconds": 199574,
+  "feed1_fresh_share": 0.9884696669813626,
+  "feed2_fresh_share": 0.9886182290443626,
+  "agreement_when_both_fresh": 0.9678239068129907,
+  "clock_anomalies_ns": [
+    [
+      1797929972033944000
+    ],
+    [
+      1797929972033914000
+    ]
+  ],
+  "note": "Receipt-clock check of two concurrent connections; delivery latency can differ. Not independent observations.",
+  "gate_pass": true
+}

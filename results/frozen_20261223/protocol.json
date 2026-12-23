@@ -1,0 +1,33 @@
+{
+  "window_ns": [
+    1797827700000000000,
+    1797952899600000000,
+    1797994632800000000,
+    1798036366000000000
+  ],
+  "window_utc": [
+    "2026-12-21T04:35:00+00:00",
+    "2026-12-22T15:21:39.600000+00:00",
+    "2026-12-23T02:57:12.800000+00:00",
+    "2026-12-23T14:32:46+00:00"
+  ],
+  "primary_feed": "btc_feed_1",
+  "secondary_feed": "quality only, same market, not independent",
+  "manifest_sha256": "ec6f162a53d269d248a5851d7cd5c658a236e4d4bfe6b8433fd82a06084ba681",
+  "code_commit": "f883ddc33edf3e1d8281c1df6d9b7e64b6ea5d00",
+  "clock_anomalies_ns": {
+    "primary": [
+      1797929972033944000
+    ],
+    "secondary": [
+      1797929972033914000
+    ]
+  },
+  "clock_exclusion_seconds_each_side": 120,
+  "replay_summaries_sha256": {
+    "primary": "b1b5681d45904c14321a4c2f98b11cdf99f8cbdcca672b8c9b7d3a9e6d0f5bfc",
+    "secondary": "80771f9621a3cc41bf6bd24c4557ebff4666340502b34e3eaeaf3fa40d245aa1"
+  },
+  "bootstrap_resamples": 1000,
+  "h6": "deferred due execution audit defects"
+}

@@ -67,13 +67,9 @@ Cross-check two concurrent feeds over their overlap:
   --b "$HOME/Library/Application Support/obalpha/data/derived/btc_feed_2"
 ```
 
-Run the research pipeline on finished sessions (each analysed separately, then pooled for consistency):
-```bash
-.venv312/bin/python scripts/run_research.py \
-  --sessions "$HOME/Library/Application Support/obalpha/data/raw/sessions/btc_feed_1" \
-             "$HOME/Library/Application Support/obalpha/data/raw/sessions/btc_feed_2" \
-  --out results/btc
-```
+For current research, use only immutable copies of closed segments and the replay, quality gate, and predictive-only
+runner described in [README.md](README.md). The old `run_research.py` path includes a superseded execution model
+and is blocked by default. Never pool simultaneous feed 1 and feed 2 as independent observations.
 
 Run the test suite (offline, no network):
 ```bash

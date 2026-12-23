@@ -56,3 +56,16 @@ clock validity/segment masks and endpoint labels, drop trade snapshots, match ne
 22-test denominator. Run synthetic regression tests only before new evaluation. The old pilot remains recoverable
 from `8f209cd`; no pilot inference is repurposed. No raw, parsed event or derived data are committed. Live feeds
 untouched; 59 and 60 closed raw/records pairs were frozen locally at 2026-12-23 15:30:03 UTC with SHA-256 hashes.
+
+## Post-run publication review (2026-12-23)
+
+A separate AI reviewer independently recalculated BH across 22 unique keys, positive support flags, model/calibration
+counts, time-window counts, quality metrics and the three frozen SHA-256 provenance values. Both feeds had 100%
+checksum-verified book states and no replay rejects or duplicate trades. The one receipt-clock reversal in each
+feed was disclosed and censored under the pre-outcome rule. The data quality gate passed. The immutable H1–H5
+run completed once; no outcome-driven rerun, tuning, or parameter changes were made. Positive support: 16/22;
+H5 monotonic decay is not supported. Documentation qualifies direction accuracy as conditional on non-ties and
+complete-case rows, and avoids interpreting model comparisons on distinct samples as increments. H6 remains unanswered.
+The separate reviewer found no additional numerical or publication blocker in the scoped predictive study. This
+is an AI technical review, not human peer review. Only aggregate data are committed; exchange raw data licensing
+for redistribution has not been established. MIT covers original source and documentation only.

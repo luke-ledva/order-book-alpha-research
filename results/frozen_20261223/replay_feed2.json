@@ -1,0 +1,15 @@
+{
+  "raw_files": 60,
+  "counts": {
+    "book": 16064269,
+    "trade": 411252,
+    "event": 0
+  },
+  "checksum_verified_books": 16064269,
+  "first_book_rx_ns": 1797823897358987000,
+  "last_book_rx_ns": 1798037268118683000,
+  "span_hours": 59.26965547111111,
+  "raw_rx_reversals": 1,
+  "duplicate_trades": 0,
+  "rejected": 0
+}

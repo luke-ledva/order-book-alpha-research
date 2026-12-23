@@ -1,3 +1,5 @@
+> **Superseded exploratory pilot.** See [post-pilot predictive results](../reports/RESULTS.md). The legacy execution findings are not valid evidence for H6; the economic hypothesis remains unanswered. The original text below is preserved for provenance.
+
 # Preliminary findings (not a result; about 15 minutes of one feed)
 
 **Snapshot:** frozen copy of the raw files of `btc_feed_1` and `btc_feed_2` at about 22:46 EST on 2026-12-20,

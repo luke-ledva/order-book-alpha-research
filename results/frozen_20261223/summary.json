@@ -1,0 +1,21 @@
+{
+  "split_sizes": {
+    "train": 124905,
+    "val": 39532,
+    "test": 41704
+  },
+  "valid_seconds": 206261,
+  "total_seconds": 208667,
+  "descriptive": {
+    "median_spread": 0.09999999999854481,
+    "median_depth10": 4.62767773,
+    "obi5_mean": -0.1313802065655514,
+    "obi5_sd": 0.6435531149615983,
+    "tie_share_5s": 0.3028126608587551
+  },
+  "model3_C": {
+    "1": 0.01,
+    "5": 0.01,
+    "30": 0.01
+  }
+}
