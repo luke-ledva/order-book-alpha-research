@@ -176,3 +176,6 @@ rather than the last row of a sliced chunk, so fractional receipt times do not i
 Pre-outcome data-quality gate: each feed must have at least 90% fresh book coverage on the common receipt-clock
 second grid after known anomaly censoring. Top-of-book agreement is descriptive (latency differs across feeds).
 No threshold or model settings will be selected based on test returns. Failure stops evaluation for investigation.
+
+### A11 — execution v2 development (2026-12-23)
+See [EXECUTION_DESIGN.md](EXECUTION_DESIGN.md). Separate causal lifecycle simulator; old H6 remains unanswered. New work is restricted to a six-hour subset of the original training interval. The A10 predictive holdout is spent and not re-evaluated. Any prospective economic test requires a separate freeze and fresh data.

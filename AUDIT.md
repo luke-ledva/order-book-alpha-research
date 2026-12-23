@@ -69,3 +69,9 @@ complete-case rows, and avoids interpreting model comparisons on distinct sample
 The separate reviewer found no additional numerical or publication blocker in the scoped predictive study. This
 is an AI technical review, not human peer review. Only aggregate data are committed; exchange raw data licensing
 for redistribution has not been established. MIT covers original source and documentation only.
+
+## A11 execution model: development-only independent audit
+
+A separate reviewer examined V2 and the training-only ledgers for causality, gaps, quantity conservation and fee reconciliation. Initial review identified repeated consumption of unchanged displayed size, including across orders. The correction shares a conservative liquidity budget between all orders, credits signed size changes at the same price, and resets only at a sampled price change. It also preserves nullable integer nanosecond timestamps and adds the final stale boundary. Synthetic regression tests cover both defects and partial inventory, fee reconciliation, gap cancellation, queue triggers, and no future-dependent entry selection. First and intermediate development runs are retained locally under ignored data paths.
+
+V2 is suitable for development-only publication, not proof of actual execution. The queue, fee, latency and touch-budget assumptions are not empirically validated. The corrected study uses the original training interval only, never the previous holdout. H6 remains unanswered. Prospective evaluation requires independently frozen assumptions, source integrity and fresh data. See [EXECUTION_DESIGN.md](EXECUTION_DESIGN.md) and [the development report](reports/EXECUTION_DEVELOPMENT.md).

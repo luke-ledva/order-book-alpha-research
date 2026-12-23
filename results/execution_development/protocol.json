@@ -1,0 +1,18 @@
+{
+  "start_ns": 1797827700000000000,
+  "end_ns": 1797849300000000000,
+  "signal": "sign(OBI5) if abs >= 0.20",
+  "scheduled_grid_seconds": 21600,
+  "signals": 16928,
+  "manifest_sha256": "ec6f162a53d269d248a5851d7cd5c658a236e4d4bfe6b8433fd82a06084ba681",
+  "training_table_hashes": {
+    "books": "f0304c39960aab0468a17e20ac2d1c5d8b403f6488cab8588c4ad98e5da4da50",
+    "trades": "9d8dc220a79c44dfdd8fb91f868436fbab52f282c87b243edd79749d544a05c8",
+    "events": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "runner_sha256": "aead7f4c517f58f2abff5eb26981b0c1f2b698a6e0efac503dc67708d04b7179",
+  "source_summary_sha256": "b1b5681d45904c14321a4c2f98b11cdf99f8cbdcca672b8c9b7d3a9e6d0f5bfc",
+  "design_sha256": "3adca9d8bf59bd197e92a914fc7a0ab3ce49afbfc58b5f7976e8da30f7c4f277",
+  "engine_sha256": "36a08e95be0e60e43f6f7574d41e2e1e54087106308b53f053d297003ad47895",
+  "purpose": "exploratory training-only; no holdout; no claims of tradability"
+}

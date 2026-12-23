@@ -1,8 +1,8 @@
 # Order-Book Alpha Research
 
-**Can a live limit order book predict the next few seconds of price movement?** A receipt-time-aware study of Kraken BTC/USD, from raw market-data collection and checksum verification to chronological held-out prediction. This is **predictive research, not a trading backtest**.
+**Can a live limit order book predict the next few seconds of price movement?** A receipt-time-aware study of Kraken BTC/USD, from raw market-data collection and checksum verification to chronological held-out prediction. This is **predictive research with a separate exploratory execution model, not verified live trading**.
 
-The post-pilot sample spans approximately 58 hours on December 21–23, 2026. In its 11.6-hour holdout, displayed imbalance predicted future midpoint moves at all three horizons, peaking at five seconds; incremental order-flow information was small. The economic test remains unanswered because the audit found execution-model defects.
+The post-pilot sample spans approximately 58 hours on December 21–23, 2026. In its 11.6-hour holdout, displayed imbalance predicted future midpoint moves at all three horizons, peaking at five seconds; incremental order-flow information was small. The original economic hypothesis remains unanswered. A separate, audited development-only execution model tests hypothetical frictions without revisiting the old holdout.
 
 ![Held-out order-book predictive results](reports/figures/frozen_predictability.png)
 
@@ -58,8 +58,16 @@ python scripts/run_frozen_research.py --primary data/derived/frozen_feed_1 --sec
 
 The original collector code, validation fixtures and superseded execution module are retained for provenance; **do not interpret the legacy execution module as reliable trading evidence**. The pilot report is [superseded](results/PRELIMINARY_FINDINGS.md). All 22 predictive test results, including negative outcomes, are published.
 
+## Execution research (development only)
+
+![Execution economics](reports/figures/execution_development.png)
+
+A separate causal lifecycle simulator handles latency, touch liquidity, partial fills, queue scenarios, explicit inventory and per-leg fees. In a six-hour **training-only** slice, aggressive and hybrid variants show tiny positive gross results; none of the 48 nonzero-fee sensitivity variants is positive. These are hypothetical modeled economics, not observed profits or a new holdout. [Development report](reports/EXECUTION_DEVELOPMENT.md) · [Execution design](EXECUTION_DESIGN.md) · [Aggregate results](results/execution_development/summary.csv).
+
+With the private original replay and manifest available, run `python scripts/run_execution_development.py`. The script is restricted to the designated training interval. Plot the committed aggregates without private data using `python scripts/plot_execution_development.py`.
+
 ## Limitations and licensing
 
-One asset, one venue, roughly 2.4 days and a single chronological holdout. Direction metrics exclude ties; model-specific complete-case sets differ, so simple accuracy comparisons across models do not isolate incremental gains. Neither spread capture nor passive fills can be inferred from midpoint returns. The execution simulator requires repair before H6 can be evaluated. See the audit for implementation deviations, including unimplemented design diagnostics. No claim of live execution, calibrated fill probability, or tradable profit is made.
+One asset, one venue, roughly 2.4 days and a single chronological holdout. Direction metrics exclude ties; model-specific complete-case sets differ, so simple accuracy comparisons across models do not isolate incremental gains. Neither spread capture nor passive fills can be inferred from midpoint returns. The audited V2 simulator is development-only; H6 requires a newly frozen prospective evaluation on fresh data. See the audit for implementation deviations, including unimplemented design diagnostics. No claim of live execution, calibrated fill probability, or tradable profit is made.
 
 The MIT license covers original code and documentation only. No license to redistribute exchange messages or derived per-event records is claimed. Only aggregate outputs are committed. Obtain independent authorization for any market data you use.
